@@ -1,0 +1,96 @@
+version: "1"
+
+nodes:
+  - id: utils-namespace
+    name: Remove ethers.utils namespace
+    type: automatic
+    steps:
+      - name: "Transform ethers.utils.* calls"
+        js-ast-grep:
+          js_file: "transforms/utils-namespace.ts"
+          language: "typescript"
+          include:
+            - "**/*.ts"
+            - "**/*.tsx"
+            - "**/*.js"
+            - "**/*.jsx"
+
+  - id: providers-namespace
+    name: Remove ethers.providers namespace
+    type: automatic
+    steps:
+      - name: "Transform ethers.providers.* references"
+        js-ast-grep:
+          js_file: "transforms/providers-namespace.ts"
+          language: "typescript"
+          include:
+            - "**/*.ts"
+            - "**/*.tsx"
+            - "**/*.js"
+            - "**/*.jsx"
+
+  - id: constants
+    name: Migrate ethers.constants
+    type: automatic
+    steps:
+      - name: "Transform ethers.constants.* references"
+        js-ast-grep:
+          js_file: "transforms/constants.ts"
+          language: "typescript"
+          include:
+            - "**/*.ts"
+            - "**/*.tsx"
+            - "**/*.js"
+            - "**/*.jsx"
+
+  - id: bignumber
+    name: Migrate BigNumber to BigInt
+    type: automatic
+    steps:
+      - name: "Transform BigNumber.from() and .toNumber()"
+        js-ast-grep:
+          js_file: "transforms/bignumber.ts"
+          language: "typescript"
+          include:
+            - "**/*.ts"
+            - "**/*.tsx"
+            - "**/*.js"
+            - "**/*.jsx"
+
+  - id: renamed-utils
+    name: Migrate renamed utility functions
+    type: automatic
+    steps:
+      - name: "Transform solidityKeccak256 and solidityPack renames"
+        js-ast-grep:
+          js_file: "transforms/renamed-utils.ts"
+          language: "typescript"
+          include:
+            - "**/*.ts"
+            - "**/*.tsx"
+            - "**/*.js"
+            - "**/*.jsx"
+
+  - id: ai-edge-cases
+    name: Handle remaining edge cases with AI
+    type: ai
+    prompt: |
+      You are migrating a codebase from ethers.js v5 to v6.
+      The automated codemods have already handled:
+        - ethers.utils.* → ethers.* (namespace removal)
+        - ethers.providers.* → ethers.* (namespace removal)
+        - ethers.constants.* → named exports
+        - BigNumber.from(x) → BigInt(x)
+        - solidityKeccak256 → solidityPackedKeccak256
+        - solidityPack → solidityPacked
+
+      Please review the remaining code and handle:
+        1. provider.getGasPrice() → (await provider.getFeeData()).gasPrice
+        2. Any .toNumber() calls on BigNumber/bigint results
+        3. signer.getAddress() now returns Promise<string> consistently
+        4. Error handling: errors are now typed differently in v6
+        5. Any remaining ethers.utils or ethers.providers references the codemod missed
+        6. overrides in contract calls: {gasLimit: ethers.BigNumber} → {gasLimit: bigint}
+
+      Only make changes that are clearly ethers v5→v6 migration changes.
+      Do not change unrelated code.

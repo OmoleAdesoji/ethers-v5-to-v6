@@ -1,0 +1,11 @@
+{
+  "name": "ethers/v5-to-v6",
+  "version": "1.0.0",
+  "description": "Migrate ethers.js v5 to v6. Automates namespace removals (ethers.utils, ethers.providers, ethers.constants), BigNumber → BigInt conversions, and renamed APIs.",
+  "engine": "workflow",
+  "tags": ["ethers", "web3", "migration", "typescript", "javascript"],
+  "applicability": {
+    "from": "ethers@^5",
+    "to": "ethers@^6"
+  }
+}
